@@ -1,8 +1,6 @@
-import { lucideTriangleAlert, lucideInbox } from '@ng-icons/lucide';
-import { Component, input } from "@angular/core"
-import { HlmAlertModule } from "@tierklinik-dobersberg/angular/alert";
-import { HlmButtonModule } from "@tierklinik-dobersberg/angular/button";
-import { HlmIconModule, provideIcons } from "@tierklinik-dobersberg/angular/icon";
+import { Component, input } from "@angular/core";
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideInbox, lucideTriangleAlert } from '@ng-icons/lucide';
 
 export interface Filter {
   reset(): void;
@@ -16,9 +14,7 @@ export interface Filter {
   templateUrl: './empty-table.component.html',
   providers: provideIcons({lucideTriangleAlert, lucideInbox}),
   imports: [
-    HlmAlertModule,
-    HlmButtonModule,
-    HlmIconModule,
+    NgIcon,
   ],
 })
 export class TkdEmptyTableComponent {
@@ -26,4 +22,6 @@ export class TkdEmptyTableComponent {
   readonly totalCount = input.required<number>()
   readonly filteredCount = input.required<number>();
   readonly filter = input<Filter | null>(null);
+
+  protected readonly buttonClasses = 'inline-flex h-10 items-center justify-center rounded-md bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground ring-offset-background transition-colors hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50';
 }

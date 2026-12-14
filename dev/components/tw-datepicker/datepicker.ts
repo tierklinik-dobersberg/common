@@ -1,10 +1,11 @@
-import { AfterRenderPhase, Component, DestroyRef, ElementRef, OnInit, Renderer2, afterNextRender, booleanAttribute, computed, effect, forwardRef, inject, input, model, output, signal } from "@angular/core";
+import { Component, DestroyRef, ElementRef, Injector, OnInit, Renderer2, booleanAttribute, computed, effect, forwardRef, inject, input, model, output, signal } from "@angular/core";
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from "@angular/forms";
-import { hlm } from "@spartan-ng/ui-core";
-import { HlmInputDirective } from "@tierklinik-dobersberg/angular/input";
+import { hlm } from '@tierklinik-dobersberg/angular/utils/classes';
 import { LayoutService } from "@tierklinik-dobersberg/angular/layout";
 import { ClassValue } from "clsx";
 import { Datepicker } from 'tw-elements';
+
+const inputClasses = "flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background file:border-0 file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 @Component({
   selector: 'tkd-datepicker',
@@ -12,14 +13,14 @@ import { Datepicker } from 'tw-elements';
   standalone: true,
   imports: [
     FormsModule,
-    HlmInputDirective,
   ],
   template: `
-    <input type="text" [(ngModel)]="value" hlmInput [class]="_computedClass()">
+    <input type="text" [(ngModel)]="value" [class]="_computedClass()">
   `,
   styles: [
     `:host {
-      @apply block relative;
+      display: block;
+      position: relative;
     }`
   ],
   providers: [
@@ -28,6 +29,7 @@ import { Datepicker } from 'tw-elements';
 })
 export class TkdDatepickerComponent implements OnInit, ControlValueAccessor {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private readonly renderer = inject(Renderer2);
   private readonly element = inject(ElementRef);
   private readonly layout = inject(LayoutService).withAutoUpdate();
@@ -49,7 +51,7 @@ export class TkdDatepickerComponent implements OnInit, ControlValueAccessor {
   /** Support for custom user classes. */
   public readonly userClass = input<ClassValue>('', { alias: 'class' });
   protected _computedClass = computed(() => 
-    hlm(this.userClass()),
+    hlm(inputClasses, this.userClass()),
   );
 
   /** Whether or not the picker is open */
@@ -116,7 +118,7 @@ export class TkdDatepickerComponent implements OnInit, ControlValueAccessor {
         disableFuture,
         title,
       })
-    });
+    }, { injector: this.injector });
 
     effect(() => {
       const md = this.layout.md();
@@ -126,11 +128,11 @@ export class TkdDatepickerComponent implements OnInit, ControlValueAccessor {
       }
 
       this.picker.update({inline: md});
-    })
+    }, { injector: this.injector })
 
     effect(() => {
       this._onChange()(this.value());
-    })
+    }, { injector: this.injector })
 
     let cleanup = this.renderer.listen(this.element.nativeElement, 'blur', () => this._onBlur()())
     this.destroyRef.onDestroy(cleanup);
@@ -149,15 +151,11 @@ export class TkdDatepickerComponent implements OnInit, ControlValueAccessor {
   }
 
   setDisabledState(isDisabled: boolean): void {
-    afterNextRender(() => {
-      if (isDisabled) {
-        this.renderer.setAttribute(this.element.nativeElement, 'disabled', '')
-      } else {
-        this.renderer.removeAttribute(this.element.nativeElement, 'disabled')
-      }
-    }, {
-      phase: AfterRenderPhase.Write
-    })
+    if (isDisabled) {
+      this.renderer.setAttribute(this.element.nativeElement, 'disabled', '')
+    } else {
+      this.renderer.removeAttribute(this.element.nativeElement, 'disabled')
+    }
   }
 
   private readonly _onChange = signal((_: any) => { });

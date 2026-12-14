@@ -1,11 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, model } from "@angular/core";
-import { lucideArrowDown, lucideArrowUp, lucideArrowUpDown } from "@ng-icons/lucide";
-import { hlm } from '@spartan-ng/ui-core';
-import { BrnColumnDefComponent } from '@spartan-ng/ui-table-brain';
-import { HlmButtonDirective } from "@tierklinik-dobersberg/angular/button";
-import { HlmIconModule, provideIcons } from "@tierklinik-dobersberg/angular/icon";
-import { HlmThComponent } from "@tierklinik-dobersberg/angular/table";
-import { clsx } from 'clsx';
+import { CdkColumnDef } from "@angular/cdk/table";
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input, model } from "@angular/core";
+import { NgIcon, provideIcons } from "@ng-icons/core";
+import { lucideArrowDown, lucideArrowUpDown } from "@ng-icons/lucide";
+import { hlm } from '@tierklinik-dobersberg/angular/utils/classes';
+import type { ClassValue } from 'clsx';
 
 export type SortDirection = 'ASC' | 'DESC';
 
@@ -29,51 +27,74 @@ const sortClasses = {
   }
 } as const;
 
+const buttonClasses = 'inline-flex h-9 w-full flex-row flex-nowrap items-center justify-between overflow-hidden rounded-md px-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50';
+
+/**
+ * A sortable table header cell content.
+ *
+ * The column name is taken from the `column` input. If not set, the name of
+ * the surrounding CDK column definition (`matColumnDef`/`cdkColumnDef`) is used.
+ */
 @Component({
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'tkd-sort-th',
   standalone: true,
   imports: [
-    HlmButtonDirective,
-    HlmIconModule,
+    NgIcon,
   ],
   styles: [
     `:host {
-      @apply block w-full;
+      display: block;
+      width: 100%;
     }`
   ],
   // eslint-disable-next-line @angular-eslint/no-host-metadata-property
   host: {
     '[class]': '_computedHostClass()'
   },
-  providers: provideIcons({ lucideArrowUp, lucideArrowDown, lucideArrowUpDown }),
+  providers: provideIcons({ lucideArrowDown, lucideArrowUpDown }),
   template: `
-    <button hlmBtn size="sm" variant="ghost" (click)="update()" class="w-full flex flex-row flex-nowrap justify-between overflow-hidden">
+    <button type="button" (click)="update()" [class]="_buttonClasses">
       <span [class]="_computedContentClass()">
         <ng-content />
       </span>
 
-      <hlm-icon [name]="_computedIcon()" size="sm" [ngIconClass]="_computedClass()" class="ml-3 flex-shrink-0 flex-grow-0"/>
+      <ng-icon [name]="_computedIcon()" size="16" [class]="_computedClass()" />
     </button>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TkdTableSortColumnComponent<T extends Record<string, unknown>> {
-  private readonly cellDef = inject(BrnColumnDefComponent);
-  private readonly hlmTh = inject(HlmThComponent, { optional: true });
+  protected readonly _buttonClasses = buttonClasses;
+
+  private readonly cellDef = inject(CdkColumnDef, { optional: true });
+
+  /** The name of the column. Defaults to the name of the surrounding CDK column definition. */
+  readonly column = input<keyof T | undefined>(undefined);
+
+  /** Whether the header cell truncates its content (reduces the negative margin). */
+  readonly truncate = input(false, { transform: booleanAttribute });
 
   /** The currently active sort direction */
-  current = model.required<SortColumn<T> | null>();
+  readonly current = model.required<SortColumn<T> | null>();
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  userClass = input<any>('', { alias: 'class' });
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly _columnName = computed<keyof T>(() => {
+    const name = this.column() ?? this.cellDef?.name;
+    if (name === undefined) {
+      throw new Error('tkd-sort-th: either set the [column] input or use it inside a CDK column definition');
+    }
+
+    return name as keyof T;
+  });
 
   protected readonly _computedContentClass = computed(() => {
-    return hlm(clsx('text-ellipsis overflow-hidden whitespace-nowrap', this.userClass()));
+    return hlm('text-ellipsis overflow-hidden whitespace-nowrap', this.userClass());
   })
 
   protected readonly _computedHostClass = computed(() => {
-    if (this.hlmTh?.truncate()) {
+    if (this.truncate()) {
       return '-ml-[0.8rem]'
     }
 
@@ -84,7 +105,7 @@ export class TkdTableSortColumnComponent<T extends Record<string, unknown>> {
     const current = this.current();
     let variant: keyof (typeof sortClasses);
 
-    if (!current || current.column !== this.cellDef.name) {
+    if (!current || current.column !== this._columnName()) {
       variant = 'null';
     } else {
       variant = current.direction;
@@ -95,15 +116,14 @@ export class TkdTableSortColumnComponent<T extends Record<string, unknown>> {
 
   protected readonly _computedIcon = computed(() => this._computedVariant().icon);
   protected readonly _computedClass = computed(() => {
-    const result = hlm(this._computedVariant().class, "transform transition duration-150 ease-in-ou")
-
-    return result;
+    return hlm('ml-3 flex-shrink-0 flex-grow-0 transform transition duration-150 ease-in-out', this._computedVariant().class);
   });
 
   protected update() {
     let current = this.current();
+    const column = this._columnName();
 
-    if (current && this.cellDef.name === current.column) {
+    if (current && column === current.column) {
       if (current.direction === 'ASC') {
         current = {
           column: current.column,
@@ -114,7 +134,7 @@ export class TkdTableSortColumnComponent<T extends Record<string, unknown>> {
       }
     } else {
       current = {
-        column: this.cellDef.name,
+        column,
         direction: 'ASC',
       }
     }

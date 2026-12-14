@@ -1,5 +1,5 @@
 import { DestroyRef, Directive, ElementRef, computed, effect, inject, input, signal } from '@angular/core';
-import { hlm } from '@spartan-ng/ui-core';
+import { hlm } from '@tierklinik-dobersberg/angular/utils/classes';
 import { Breakpoints } from '@tierklinik-dobersberg/tailwind/breakpoints';
 import { clsx } from 'clsx';
 

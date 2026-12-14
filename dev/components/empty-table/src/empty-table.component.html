@@ -1,29 +1,29 @@
 <div class="h-[335px] w-full p-4 flex flex-row items-center justify-center">
     @if (!loading() && totalCount() > 0 && filteredCount() === 0) {
-    <div hlmAlert class="w-fit ">
-      <hlm-icon hlmAlertIcon name="lucideTriangleAlert" />
+    <div role="alert" class="relative w-fit rounded-lg border border-border bg-background p-4 text-foreground">
+      <ng-icon name="lucideTriangleAlert" size="16" class="absolute left-4 top-4 text-foreground" />
 
-      <p hlmAlertTitle>
+      <p class="pl-7 mb-1 font-medium leading-none tracking-tight">
         Es wurden keine Ergebnisse für deinen Filter gefunden!
       </p>
 
       @if (filter(); as filter) {
-      <p hlmAlertDesc class="flex flex-row justify-end gap-4 pt-2">
-        <button hlmBtn variant="secondary" (click)="filter.reset()">
+      <div class="pl-7 text-sm flex flex-row justify-end gap-4 pt-2">
+        <button type="button" [class]="buttonClasses" (click)="filter.reset()">
           Filter zurücksetzten
         </button>
 
-        <button hlmBtn variant="secondary" (click)="filter.open()">
+        <button type="button" [class]="buttonClasses" (click)="filter.open()">
           Filter bearbeiten
         </button>
-      </p>
+      </div>
       }
     </div>
 
     } @else {
       @if (!loading()) {
         <div class="flex flex-row items-center justify-center gap-3 text-primary">
-          <hlm-icon name="lucideInbox" size="xl" class="text-gray-500" />
+          <ng-icon name="lucideInbox" size="32" class="text-gray-500" />
           <h3 class="text-xl font-light">Wow, sooo leer</h3>
         </div>
       }
