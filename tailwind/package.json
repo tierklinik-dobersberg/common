@@ -1,6 +1,6 @@
 {
   "name": "@tierklinik-dobersberg/tailwind",
-  "version": "0.1.1",
+  "version": "0.3.0",
   "author": "Tierklinik Dobersberg",
   "license": "MIT",
   "repository": {
@@ -13,7 +13,7 @@
   "peerDependencies": {
     "@spartan-ng/ui-core": "^0.0.1-alpha.347",
     "@tailwindcss/typography": "^0.5.10",
-    "tailwindcss": "^3.3.5"
+    "tailwindcss": ">=3.3.5"
   },
   "devDependencies": {
     "@spartan-ng/ui-core": "^0.0.1-alpha.347",
@@ -36,6 +36,17 @@
       "esm": "./breakpoints.js",
       "esm2022": "./breakpoints.js",
       "default": "./breakpoints.js"
+    }
+  },
+  "peerDependenciesMeta": {
+    "@spartan-ng/ui-core": {
+      "optional": true
+    },
+    "@tailwindcss/typography": {
+      "optional": true
+    },
+    "tailwindcss": {
+      "optional": true
     }
   }
 }
