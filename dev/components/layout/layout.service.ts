@@ -56,6 +56,7 @@ export class LayoutService {
   private _breakpoints = convertBreakpoints(injectBreakpoints(true) || ThemeBreakpoints);
   private _inverse = inverseBreakpoints(this._breakpoints);
 
+  readonly xs = signal<boolean>(false);
   readonly sm = signal<boolean>(false);
   readonly md = signal<boolean>(false);
   readonly lg = signal<boolean>(false);

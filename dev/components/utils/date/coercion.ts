@@ -1,7 +1,8 @@
 import { PartialMessage, Timestamp, Duration as ProtoDuration } from "@bufbuild/protobuf";
+import { Date as CommonV1Date } from '@tierklinik-dobersberg/apis/common/v1';
 import { Duration } from './duration';
 
-export type DateInput = string | number | Timestamp | PartialMessage<Timestamp> | Date;
+export type DateInput = string | number | Timestamp | PartialMessage<Timestamp> | Date | CommonV1Date;
 export type DurationInput = DateInput | ProtoDuration | Duration;
 
 function hasOwn(v: object, p: PropertyKey): boolean {
@@ -14,6 +15,10 @@ function hasOwn(v: object, p: PropertyKey): boolean {
 
 function isPartitialTimestamp(v: any): v is PartialMessage<Timestamp> {
     return typeof v === 'object' && hasOwn(v, 'seconds') && (typeof v['seconds'] === 'bigint' || typeof v['seconds'] === 'number');
+}
+
+function isPartitialDate(v: any): v is PartialMessage<CommonV1Date> {
+    return typeof v === 'object' && hasOwn(v, 'year') && typeof v['year'] === 'bigint';
 }
 
 export function coerceDate(v: DateInput): Date {
@@ -31,6 +36,10 @@ export function coerceDate(v: DateInput): Date {
 
     if (typeof v === 'number') {
         return new Date(v * 1000);
+    }
+
+    if (isPartitialDate(v)) {
+        return new Date(Number(v.year), v.month, v.day)
     }
 
     return new Date(v);

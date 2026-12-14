@@ -7,13 +7,14 @@ import { AuthService, NotifyService, RegisteredPasskey, RoleService, SelfService
 import { CalendarService, HolidayService } from '@tierklinik-dobersberg/apis/calendar/v1';
 import { ConstraintService, OffTimeService, RosterChangedEvent, RosterService, WorkShiftService, WorkTimeService } from '@tierklinik-dobersberg/apis/roster/v1';
 import { CallService, OnCallChangeEvent, OverwriteCreatedEvent, VoiceMailService } from '@tierklinik-dobersberg/apis/pbx3cx/v1';
-import { CustomerService } from '@tierklinik-dobersberg/apis/customer/v1';
+import { CustomerService, PatientService } from '@tierklinik-dobersberg/apis/customer/v1';
 import { CommentService } from '@tierklinik-dobersberg/apis/comment/v1';
 import { TaskService, BoardService } from '@tierklinik-dobersberg/apis/tasks/v1';
 import { EventService } from '@tierklinik-dobersberg/apis/events/v1';
 import { OfficeHourService } from '@tierklinik-dobersberg/apis/office_hours/v1';
 import { OrthancBridge } from '@tierklinik-dobersberg/apis/orthanc_bridge/v1';
 import { LongRunningService } from '@tierklinik-dobersberg/apis/longrunning/v1';
+import { TreatmentService, SpeciesService } from '@tierklinik-dobersberg/apis/treatment/v1'
 import { createRegistry, IExtensionRegistry, IMessageTypeRegistry } from "@bufbuild/protobuf";
 
 // AnyFn is not exporeted by @connectrpc/connect
@@ -31,6 +32,7 @@ export interface ConnectConfig {
   officeHourService: string;
   orthancBridge: string;
   longRunning: string;
+  treatmentService: string;
 
   registry?: IMessageTypeRegistry & Partial<IExtensionRegistry>;
 }
@@ -62,6 +64,9 @@ export const BOARD_SERVICE = new InjectionToken<BoardServiceClient>('TASK_SERVIC
 export const OFFICE_HOUR_SERIVCE = new InjectionToken<OfficeHourServiceClient>('OFFICE_HOUR_SERVICE');
 export const ORTHANC_BRIDGE_SERVICE = new InjectionToken<OrthancBridgeClient>('ORTHANC_BRIDGE_CLIENT')
 export const LONGRUNNING_SERVICE = new InjectionToken<LongRunningServiceClient>('LONGRUNNING')
+export const PATIENT_SERVICE = new InjectionToken<PatientServiceClient>('PATIENT_SERVICE')
+export const TREATMENT_SERIVCE = new InjectionToken<TreatmentServiceClient>('TREATMENT_SERVICE')
+export const SPECIES_SERIVCE = new InjectionToken<SpeciesServiceClient>('SPECIES_SERVICE')
 
 export type AuthServiceClient = PromiseClient<typeof AuthService>;
 export type SelfServiceClient = PromiseClient<typeof SelfServiceService>;
@@ -85,6 +90,9 @@ export type BoardServiceClient = PromiseClient<typeof BoardService>;
 export type OfficeHourServiceClient = PromiseClient<typeof OfficeHourService>;
 export type OrthancBridgeClient = PromiseClient<typeof OrthancBridge>;
 export type LongRunningServiceClient = PromiseClient<typeof LongRunningService>;
+export type PatientServiceClient = PromiseClient<typeof PatientService>;
+export type TreatmentServiceClient = PromiseClient<typeof TreatmentService>;
+export type SpeciesServiceClient = PromiseClient<typeof SpeciesService>;
 
 function serviceClientFactory(type: any, ep: Exclude<keyof ConnectConfig, 'registry'>) {
   return ((route: ActivatedRoute, router: Router, cfg: ConnectConfig, handler: UnauthtenticatedHandlerFunc[]) => {
@@ -128,7 +136,10 @@ export const connectProviders: Provider[] = [
   makeProvider(BOARD_SERVICE, BoardService, "taskService"),
   makeProvider(OFFICE_HOUR_SERIVCE, OfficeHourService, "officeHourService"),
   makeProvider(ORTHANC_BRIDGE_SERVICE, OrthancBridge, "orthancBridge"),
-  makeProvider(LONGRUNNING_SERVICE, LongRunningService, "longRunning")
+  makeProvider(LONGRUNNING_SERVICE, LongRunningService, "longRunning"),
+  makeProvider(PATIENT_SERVICE, PatientService, 'customerService'),
+  makeProvider(TREATMENT_SERIVCE, TreatmentService, 'treatmentService'),
+  makeProvider(SPECIES_SERIVCE, SpeciesService, "treatmentService")
 ]
 
 export function injectLongRunning(): LongRunningServiceClient {
@@ -213,6 +224,18 @@ export function injectOrthancClient(): OrthancBridgeClient {
 
 export function injectOfficeHourService(): OfficeHourServiceClient {
   return inject(OFFICE_HOUR_SERIVCE);
+}
+
+export function injectPatientService(): PatientServiceClient {
+  return inject(PATIENT_SERVICE)
+}
+
+export function injectTreatmentService(): TreatmentServiceClient {
+  return inject(TREATMENT_SERIVCE);
+}
+
+export function injectSpeciesService(): SpeciesServiceClient {
+  return inject(SPECIES_SERIVCE)
 }
 
 const retryRefreshToken: (transport: Transport, activatedRoute: ActivatedRoute, router: Router, handler: UnauthtenticatedHandlerFunc[]) => Interceptor = (transport, activatedRoute, router, handler) => {

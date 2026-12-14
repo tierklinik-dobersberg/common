@@ -1,4 +1,4 @@
-import { lucideAlertTriangle, lucideInbox } from '@ng-icons/lucide';
+import { lucideTriangleAlert, lucideInbox } from '@ng-icons/lucide';
 import { Component, input } from "@angular/core"
 import { HlmAlertModule } from "@tierklinik-dobersberg/angular/alert";
 import { HlmButtonModule } from "@tierklinik-dobersberg/angular/button";
@@ -14,7 +14,7 @@ export interface Filter {
   selector: 'tkd-empty-table',
   standalone: true,
   templateUrl: './empty-table.component.html',
-  providers: provideIcons({lucideAlertTriangle, lucideInbox}),
+  providers: provideIcons({lucideTriangleAlert, lucideInbox}),
   imports: [
     HlmAlertModule,
     HlmButtonModule,
