@@ -1,6 +1,6 @@
 {
   "name": "@tierklinik-dobersberg/tailwind",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "author": "Tierklinik Dobersberg",
   "license": "MIT",
   "repository": {
@@ -9,9 +9,8 @@
   "scripts": {
     "build": "tsc && cp ./package.json ./src/theme.css ./dist"
   },
-  "description": "Tailwind configuration for TKD services and user interfaces",
+  "description": "Tailwind configuration for TKD services and user interfaces. Note: config.js (Tailwind v3) requires @spartan-ng/ui-core to be installed.",
   "peerDependencies": {
-    "@spartan-ng/ui-core": "^0.0.1-alpha.347",
     "@tailwindcss/typography": "^0.5.10",
     "tailwindcss": ">=3.3.5"
   },
@@ -36,17 +35,6 @@
       "esm": "./breakpoints.js",
       "esm2022": "./breakpoints.js",
       "default": "./breakpoints.js"
-    }
-  },
-  "peerDependenciesMeta": {
-    "@spartan-ng/ui-core": {
-      "optional": true
-    },
-    "@tailwindcss/typography": {
-      "optional": true
-    },
-    "tailwindcss": {
-      "optional": true
     }
   }
 }
